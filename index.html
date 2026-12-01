@@ -4714,7 +4714,9 @@
     }
 
     function showForgotPassword() {
-        const email = pendingLoginEmail || document.getElementById('loginEmail')?.value?.trim() || '';
+        // Prefill only from an email typed and submitted this page load, never
+        // from the login box (tryAutoLogin fills it from the saved session).
+        const email = pendingLoginEmail || '';
         document.getElementById('login-overlay-main').style.display = 'none';
         document.getElementById('login-overlay-forgot').style.display = 'block';
         if (email) document.getElementById('forgotEmail').value = email;
@@ -12381,7 +12383,9 @@
         localStorage.removeItem('cab_auth_email');
         const sess = getSession();
         if (!sess) return;
-        pendingLoginEmail = sess.email;
+        // NOTE: do NOT set pendingLoginEmail from a restored session here -
+        // on a shared device that prefills the forgot-password form with the
+        // previous user's email, and one tap then mails the reset to them.
         document.getElementById('loginEmail').value = sess.email === 'admin' ? '' : sess.email;
         handleAutoLogin();
     }
