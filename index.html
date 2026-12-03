@@ -9300,6 +9300,7 @@
             const reg = await navigator.serviceWorker.ready;
             // Check for existing subscription
             let sub = await reg.pushManager.getSubscription();
+            if (sub && localStorage.getItem('cab_vapid_pub') !== VAPID_PUBLIC_KEY) { try { await sub.unsubscribe(); } catch(_) {} sub = await reg.pushManager.getSubscription(); if (sub) return; }
             if (!sub) {
                 // Convert VAPID public key from base64url to Uint8Array
                 const urlBase64ToUint8Array = (base64String) => {
@@ -9330,6 +9331,7 @@
             } else {
                 await saveData();
             }
+            localStorage.setItem('cab_vapid_pub', VAPID_PUBLIC_KEY);
             console.log('Push subscription stored for', currentUserName);
         } catch (err) {
             console.warn('Push subscription failed:', err);
